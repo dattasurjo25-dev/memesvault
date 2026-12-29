@@ -1,0 +1,8 @@
+<svg width="160" height="36" viewBox="0 0 160 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M10 3H33V26L27 32H10V3Z" fill="#181C2E" opacity="0.22"/>
+  <path d="M3 10L10 3H30V26L23 33H3V10Z" fill="#D93824"/>
+  <path d="M9 11H24V22L19.5 26.5H9V11Z" fill="#F8F7F2"/>
+  <path d="M12.2 14.5H15.2L16.5 20.6L17.8 14.5H20.8L18.1 23.2H14.9L12.2 14.5Z" fill="#181C2E"/>
+  <text x="44" y="17" fill="#181C2E" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="-0.4">Memes</text>
+  <text x="44" y="32" fill="#181C2E" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" letter-spacing="-0.4">Vault</text>
+</svg>

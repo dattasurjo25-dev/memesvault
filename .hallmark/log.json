@@ -1,0 +1,52 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Feature Stack",
+  "theme": "Grid",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "Overprint poster sheet with ultramarine field and 3D card deck",
+  "nav": "edge-aligned",
+  "footer": "index columns",
+  "imagery": "12 original graphic meme posters",
+  "entry": "src/app/page.tsx",
+  "fingerprint": "Hanging|Asymmetric spans|Bleed-colour block|Solid|Tightly cropped to the grid|None",
+  "sections": [
+   "Overprint Hero",
+   "Specimen Index Gallery",
+   "Swiss Red Search Field",
+   "Collections Rows",
+   "Index Footer"
+  ],
+  "signature": "Poster-scale overprint headline crossing onto an ultramarine field holding a 3D deck",
+  "prompt": "MemesVault visual meme archive full redesign",
+  "date": "2026-12-29"
+ },
+ {
+  "shape": "Editorial Gallery",
+  "theme": "custom",
+  "axes": "light/roman-serif/warm",
+  "hero": "Split stage with 3D floating meme deck",
+  "nav": "edge-aligned",
+  "footer": "colophon",
+  "imagery": "12 original seeded meme posters",
+  "entry": "src/app/page.tsx",
+  "fingerprint": "editorial-gallery-3d-deck",
+  "sections": [
+   "Hero",
+   "Masonry Gallery",
+   "Curated Collections",
+   "Footer"
+  ],
+  "signature": "Interactive 3D perspective card deck beside quiet editorial typography",
+  "waived": [
+   "7b",
+   "38ii",
+   "38iii"
+  ],
+  "prompt": "MemesVault editorial gallery website",
+  "date": "2026-12-08",
+  "mode": "build"
+ }
+]
