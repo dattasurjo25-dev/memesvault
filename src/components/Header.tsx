@@ -91,19 +91,26 @@ export function Header() {
 
           {/* Right cluster: Search-on-goal + Upload + Toggle squash + Avatar menu */}
           <div className="flex items-center justify-end gap-[10px] flex-1 min-w-0">
-            {/* Search on goal: compact icon button that smoothly opens into the full pill search bar */}
+            {/* Search on goal: compact icon button that smoothly unrolls into the full pill search bar */}
             <motion.form
               onSubmit={handleSearch}
               role="search"
+              initial={false}
               animate={{
-                width: searchOpen ? 'min(380px, 100%)' : '40px',
+                width: searchOpen ? 360 : 40,
               }}
-              transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.8 }}
-              className="relative flex items-center h-[40px] rounded-full overflow-hidden shrink-0"
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 320, damping: 28, mass: 0.8 }
+              }
+              className="relative flex items-center h-[40px] rounded-full overflow-hidden"
               style={{
+                flex: '0 1 auto',
+                maxWidth: '100%',
                 backgroundColor: searchOpen ? 'var(--color-paper-2)' : 'transparent',
                 border: '1px solid var(--color-rule)',
-                maxWidth: '100%',
+                transition: 'background-color 220ms ease',
               }}
             >
               <button
@@ -118,7 +125,7 @@ export function Header() {
                 <Search size={16} strokeWidth={1.9} aria-hidden="true" />
               </button>
 
-              <input
+              <motion.input
                 ref={searchInputRef}
                 type="search"
                 value={query}
@@ -128,29 +135,40 @@ export function Header() {
                 }}
                 placeholder="Search memes, tags, or creators"
                 aria-label="Search memes, tags, or creators"
+                tabIndex={searchOpen ? 0 : -1}
+                initial={false}
+                animate={{
+                  opacity: searchOpen ? 1 : 0,
+                  x: searchOpen ? 0 : -8,
+                }}
+                transition={{ duration: reducedMotion ? 0 : 0.18, ease: 'easeOut' }}
                 className="flex-1 min-w-0 h-full bg-transparent border-0 outline-none text-[0.875rem] pr-[6px]"
                 style={{
                   color: 'var(--color-ink)',
-                  opacity: searchOpen ? 1 : 0,
                   pointerEvents: searchOpen ? 'auto' : 'none',
-                  transition: 'opacity 160ms ease',
                 }}
               />
 
-              {searchOpen && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    setSearchOpen(false);
-                  }}
-                  aria-label="Close search"
-                  className="w-[32px] h-[32px] mr-[4px] rounded-full inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0"
-                  style={{ color: 'var(--color-muted)' }}
-                >
-                  <X size={14} strokeWidth={2} aria-hidden="true" />
-                </button>
-              )}
+              <AnimatePresence>
+                {searchOpen && (
+                  <motion.button
+                    type="button"
+                    initial={reducedMotion ? false : { opacity: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.15 }}
+                    onClick={() => {
+                      setQuery('');
+                      setSearchOpen(false);
+                    }}
+                    aria-label="Close search"
+                    className="w-[32px] h-[32px] mr-[4px] rounded-full inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0"
+                    style={{ color: 'var(--color-muted)' }}
+                  >
+                    <X size={14} strokeWidth={2} aria-hidden="true" />
+                  </motion.button>
+                )}
+              </AnimatePresence>
             </motion.form>
 
             <Link href="/share" className="btn-primary min-h-[40px] px-[16px] shrink-0">
