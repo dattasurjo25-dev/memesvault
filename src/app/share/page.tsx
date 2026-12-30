@@ -4,7 +4,12 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Upload, Check, RotateCcw } from 'lucide-react';
 import { useVault } from '@/context/VaultContext';
-import { processMemeImage, validateMemeFile, type ProcessedUpload } from '@/lib/image-utils';
+import {
+  processMemeImage,
+  validateMemeFile,
+  verifyImageMagicBytes,
+  type ProcessedUpload,
+} from '@/lib/image-utils';
 
 const SHARE_TAGS = ['Wholesome', 'Dev humor', 'Classic', 'Relatable'] as const;
 
@@ -30,6 +35,12 @@ export default function SharePage() {
     const err = validateMemeFile(file);
     if (err) {
       setFileError(err);
+      return;
+    }
+
+    const validSignature = await verifyImageMagicBytes(file);
+    if (!validSignature) {
+      setFileError('This file does not look like a real PNG, JPEG, WebP, or GIF image.');
       return;
     }
 
