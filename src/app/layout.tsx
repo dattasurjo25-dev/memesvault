@@ -6,6 +6,7 @@ import { VaultProvider } from '@/context/VaultContext';
 import { Header } from '@/components/Header';
 import { MemeLightbox } from '@/components/MemeLightbox';
 import { SmoothScroll } from '@/components/SmoothScroll';
+import { ElasticPull } from '@/components/ElasticPull';
 
 const libreBaskerville = Libre_Baskerville({
   weight: ['400', '700'],
@@ -47,7 +48,7 @@ export default function RootLayout({
           <VaultProvider>
             <SmoothScroll />
             <Header />
-            <main className="flex-1">{children}</main>
+            <ElasticPull>{children}</ElasticPull>
             <MemeLightbox />
           </VaultProvider>
         </ThemeProvider>

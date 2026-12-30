@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Upload, Check, RotateCcw } from 'lucide-react';
 import { useVault } from '@/context/VaultContext';
+import { ProgressButton } from '@/components/ProgressButton';
 import {
   processMemeImage,
   validateMemeFile,
@@ -267,13 +268,16 @@ export default function SharePage() {
             </p>
           )}
 
-          <button
+          <ProgressButton
             type="submit"
-            disabled={processing || submitting}
-            className="btn-primary w-full min-h-[48px] mt-[4px]"
-          >
-            {submitting ? 'Uploading to vault…' : 'Post to the vault'}
-          </button>
+            busy={submitting}
+            done={Boolean(postedMemeId)}
+            disabled={processing}
+            idleLabel="Post to the vault"
+            busyLabel="Posting to vault…"
+            doneLabel="Posted to vault!"
+            className="w-full min-h-[48px] mt-[4px]"
+          />
         </form>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { FILTER_CATEGORIES } from '@/data/seed-memes';
 import type { MemeCategory } from '@/types/meme';
@@ -105,17 +106,42 @@ export function HomeClient() {
             aria-label="Feed view"
             className="flex flex-wrap items-center gap-[20px]"
           >
-            {FEED_TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                aria-pressed={activeTab === tab}
-                onClick={() => setActiveTab(tab)}
-                className="feed-tab"
-              >
-                {tab}
-              </button>
-            ))}
+            {FEED_TABS.map((tab) => {
+              const active = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveTab(tab)}
+                  className="relative py-[6px] border-0 bg-transparent cursor-pointer text-[0.9375rem]"
+                  style={{
+                    color: active ? 'var(--color-ink)' : 'var(--color-muted)',
+                    fontWeight: active ? 600 : 500,
+                    transition: 'color 180ms ease',
+                  }}
+                >
+                  {tab}
+                  {/* Gliding tap: front highlight leaves fast, trailing layer catches up */}
+                  {active && (
+                    <>
+                      <motion.span
+                        layoutId="feed-tab-lead"
+                        transition={{ type: 'spring', stiffness: 560, damping: 32, mass: 0.45 }}
+                        className="absolute left-0 right-0 -bottom-[2px] h-[2px] rounded-full"
+                        style={{ backgroundColor: 'var(--color-ink)' }}
+                      />
+                      <motion.span
+                        layoutId="feed-tab-trail"
+                        transition={{ type: 'spring', stiffness: 220, damping: 24, mass: 0.9 }}
+                        className="absolute left-0 right-0 -bottom-[2px] h-[2px] rounded-full opacity-45"
+                        style={{ backgroundColor: 'var(--color-accent)' }}
+                      />
+                    </>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 

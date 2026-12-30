@@ -9,14 +9,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Download,
   Eye,
   Flag,
-  Heart,
   Share2,
-  Trash2,
   X,
 } from 'lucide-react';
 import { useVault } from '@/context/VaultContext';
+import { downloadMemeImage } from '@/lib/download';
+import { LiquidHeartButton } from './LiquidHeartButton';
+import { HoldToDeleteButton } from './HoldToDeleteButton';
 import type { ReportReason } from '@/types/meme';
 
 const REPORT_REASONS: ReportReason[] = [
@@ -42,12 +44,14 @@ export function MemeLightbox() {
     collections,
     toggleSaveToCollection,
     submitReport,
+    user,
   } = useVault();
 
   const reducedMotion = useReducedMotion();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   const [copied, setCopied] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const [showCollections, setShowCollections] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState<ReportReason>('Copyright or ownership');
@@ -57,10 +61,15 @@ export function MemeLightbox() {
   const activeMeme = memes.find((m) => m.id === lightboxMemeId) || null;
   const isLiked = activeMeme ? likedIds.has(activeMeme.id) : false;
   const isNsfwHidden = activeMeme ? activeMeme.isNsfw && !revealedNsfwIds.has(activeMeme.id) : false;
-  const isUserUpload = Boolean(activeMeme && activeMeme.id.startsWith('mv-upload-'));
+  const canDelete = Boolean(
+    activeMeme &&
+      (activeMeme.id.startsWith('mv-upload-') ||
+        (user && activeMeme.authorHandle.toLowerCase() === user.handle.toLowerCase()))
+  );
 
   useEffect(() => {
     setCopied(false);
+    setDownloaded(false);
     setShowCollections(false);
     setShowReport(false);
     setReportFeedback(null);
@@ -230,19 +239,26 @@ export function MemeLightbox() {
 
               <div className="flex flex-col gap-[14px]">
                 <div className="flex flex-wrap items-center gap-[10px]">
+                  <div className="btn-secondary min-h-[40px] px-[12px] inline-flex items-center">
+                    <LiquidHeartButton
+                      liked={isLiked}
+                      count={activeMeme.likesCount}
+                      label={isLiked ? `Unlike ${activeMeme.title}` : `Like ${activeMeme.title}`}
+                      onToggle={() => toggleLike(activeMeme.id)}
+                    />
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => toggleLike(activeMeme.id)}
-                    aria-pressed={isLiked}
-                    className={isLiked ? 'btn-primary' : 'btn-secondary'}
+                    onClick={async () => {
+                      await downloadMemeImage(activeMeme);
+                      setDownloaded(true);
+                      window.setTimeout(() => setDownloaded(false), 1800);
+                    }}
+                    className="btn-secondary"
                   >
-                    <Heart
-                      size={15}
-                      strokeWidth={1.75}
-                      fill={isLiked ? 'currentColor' : 'none'}
-                      aria-hidden="true"
-                    />
-                    <span className="num">{activeMeme.likesCount}</span>
+                    {downloaded ? <Check size={15} /> : <Download size={15} strokeWidth={1.75} />}
+                    {downloaded ? 'Saved!' : 'Download'}
                   </button>
 
                   <button
@@ -336,16 +352,13 @@ export function MemeLightbox() {
                     Open page
                   </Link>
                   <div className="flex items-center gap-[14px]">
-                    {isUserUpload && (
-                      <button
-                        type="button"
-                        onClick={() => deleteMeme(activeMeme.id)}
-                        className="inline-flex items-center gap-[5px] border-0 bg-transparent p-0 cursor-pointer text-[0.8125rem]"
-                        style={{ color: 'var(--color-error)' }}
-                      >
-                        <Trash2 size={13} aria-hidden="true" />
-                        Delete
-                      </button>
+                    {canDelete && (
+                      <HoldToDeleteButton
+                        compact
+                        label="Hold to delete"
+                        ariaLabel={`Hold to delete ${activeMeme.title}`}
+                        onConfirmDelete={() => deleteMeme(activeMeme.id)}
+                      />
                     )}
                     <button
                       type="button"

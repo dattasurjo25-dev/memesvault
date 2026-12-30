@@ -2,10 +2,23 @@
 
 import React, { use, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { LayoutGroup } from 'framer-motion';
-import { Bookmark, Eye, Globe, Heart, Lock, Plus, Trash2, TrendingUp, UserCheck, UserPlus } from 'lucide-react';
+import { LayoutGroup, motion } from 'framer-motion';
+import {
+  Bookmark,
+  Download,
+  Eye,
+  Globe,
+  Heart,
+  Lock,
+  Plus,
+  TrendingUp,
+  UserCheck,
+  UserPlus,
+} from 'lucide-react';
 import { useVault } from '@/context/VaultContext';
+import { downloadMemeImage } from '@/lib/download';
 import { MemeCard } from '@/components/MemeCard';
+import { HoldToDeleteButton } from '@/components/HoldToDeleteButton';
 
 type ProfileTab = 'posts' | 'performance' | 'saved' | 'collections';
 
@@ -31,7 +44,7 @@ export default function ProfilePage({
   } = useVault();
   const [tab, setTab] = useState<ProfileTab>('posts');
 
-  const isOwnProfile = user?.handle.toLowerCase() === handle;
+  const isOwnProfile = Boolean(user && user.handle.toLowerCase() === handle);
   const isFollowing = followedHandles.has(handle);
 
   const postedMemes = useMemo(
@@ -90,16 +103,17 @@ export default function ProfilePage({
   const followingCount = isOwnProfile ? followedHandles.size : 0;
 
   const initial = handle.charAt(0).toUpperCase() || 'U';
-  const topPostId = performanceRows.length > 0 && performanceRows[0].score > 0 ? performanceRows[0].meme.id : null;
+  const topPostId =
+    performanceRows.length > 0 && performanceRows[0].score > 0
+      ? performanceRows[0].meme.id
+      : null;
 
   return (
     <div className="container pt-[32px] pb-[72px]">
       {/* Profile Header Card */}
       <section
         className="rounded-[22px] p-[24px] sm:p-[32px] flex flex-col md:flex-row md:items-center justify-between gap-[24px]"
-        style={{
-          backgroundColor: 'var(--color-hero-bg)',
-        }}
+        style={{ backgroundColor: 'var(--color-hero-bg)' }}
       >
         <div className="flex items-center gap-[20px]">
           <div
@@ -174,7 +188,10 @@ export default function ProfilePage({
           { label: 'Followers', value: followersCount },
           { label: 'Posts', value: postedMemes.length },
           { label: 'Total likes', value: totalLikes },
-          { label: isOwnProfile ? 'Following' : 'Total views', value: isOwnProfile ? followingCount : totalViews },
+          {
+            label: isOwnProfile ? 'Following' : 'Total views',
+            value: isOwnProfile ? followingCount : totalViews,
+          },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -184,7 +201,10 @@ export default function ProfilePage({
               border: '1px solid var(--color-rule)',
             }}
           >
-            <span className="num text-[1.5rem] font-bold tracking-[-0.02em]" style={{ color: 'var(--color-ink)' }}>
+            <span
+              className="num text-[1.5rem] font-bold tracking-[-0.02em]"
+              style={{ color: 'var(--color-ink)' }}
+            >
               {stat.value}
             </span>
             <span className="text-[0.8125rem]" style={{ color: 'var(--color-muted)' }}>
@@ -194,11 +214,15 @@ export default function ProfilePage({
         ))}
       </section>
 
-      {/* Tabs */}
+      {/* Gliding tap pill tabs */}
       <div
         role="tablist"
         aria-label="Profile sections"
-        className="mt-[28px] flex flex-wrap gap-[8px]"
+        className="mt-[28px] inline-flex flex-wrap gap-[4px] p-[4px] rounded-full"
+        style={{
+          backgroundColor: 'var(--color-paper-2)',
+          border: '1px solid var(--color-rule)',
+        }}
       >
         {(
           [
@@ -207,18 +231,41 @@ export default function ProfilePage({
             { id: 'saved', label: `Saved (${savedMemes.length})` },
             { id: 'collections', label: `Collections (${userCollections.length})` },
           ] as const
-        ).map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            type="button"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className="filter-chip"
-          >
-            {t.label}
-          </button>
-        ))}
+        ).map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => setTab(t.id)}
+              className="relative px-[16px] py-[8px] rounded-full border-0 bg-transparent cursor-pointer text-[0.875rem] font-medium"
+              style={{
+                color: active ? 'var(--color-accent-ink)' : 'var(--color-muted)',
+                transition: 'color 160ms ease',
+              }}
+            >
+              {active && (
+                <>
+                  <motion.span
+                    layoutId="profile-tab-lead"
+                    transition={{ type: 'spring', stiffness: 520, damping: 32, mass: 0.5 }}
+                    className="absolute inset-0 rounded-full"
+                    style={{ backgroundColor: 'var(--color-accent)' }}
+                  />
+                  <motion.span
+                    layoutId="profile-tab-trail"
+                    transition={{ type: 'spring', stiffness: 220, damping: 24, mass: 0.9 }}
+                    className="absolute inset-0 rounded-full opacity-35"
+                    style={{ backgroundColor: 'var(--color-accent)' }}
+                  />
+                </>
+              )}
+              <span className="relative z-10">{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab Content */}
@@ -233,6 +280,8 @@ export default function ProfilePage({
                     meme={m}
                     index={idx}
                     priority={idx < 3}
+                    canDelete={isOwnProfile || m.id.startsWith('mv-upload-')}
+                    onDelete={(id) => deleteMeme(id)}
                     onOpen={(item) => openLightbox(item.id, postedMemes)}
                   />
                 ))}
@@ -263,7 +312,6 @@ export default function ProfilePage({
         {tab === 'performance' &&
           (performanceRows.length > 0 ? (
             <div className="flex flex-col gap-[16px]">
-              {/* Totals summary bar */}
               <div
                 className="rounded-[16px] px-[20px] py-[14px] flex flex-wrap items-center gap-[24px] text-[0.875rem]"
                 style={{
@@ -285,7 +333,6 @@ export default function ProfilePage({
                 </span>
               </div>
 
-              {/* Clean per-post performance rows */}
               <div
                 className="rounded-[18px] overflow-hidden"
                 style={{
@@ -295,7 +342,7 @@ export default function ProfilePage({
               >
                 {performanceRows.map(({ meme, views, likes, saves }, idx) => {
                   const isTop = meme.id === topPostId;
-                  const canDelete = isOwnProfile && meme.id.startsWith('mv-upload-');
+                  const canDelete = isOwnProfile || meme.id.startsWith('mv-upload-');
                   return (
                     <div
                       key={meme.id}
@@ -320,7 +367,7 @@ export default function ProfilePage({
                         <div className="min-w-0">
                           <div className="flex items-center gap-[8px] flex-wrap">
                             <p
-                              className="text-[0.9375rem] font-semibold truncate max-w-[360px]"
+                              className="text-[0.9375rem] font-semibold truncate max-w-[340px]"
                               style={{ color: 'var(--color-ink)' }}
                             >
                               {meme.title}
@@ -338,7 +385,10 @@ export default function ProfilePage({
                               </span>
                             )}
                           </div>
-                          <p className="text-[0.75rem] mt-[2px]" style={{ color: 'var(--color-muted)' }}>
+                          <p
+                            className="text-[0.75rem] mt-[2px]"
+                            style={{ color: 'var(--color-muted)' }}
+                          >
                             {new Date(meme.createdAt).toLocaleDateString('en-US', {
                               month: 'short',
                               day: 'numeric',
@@ -349,9 +399,12 @@ export default function ProfilePage({
                         </div>
                       </button>
 
-                      <div className="flex items-center gap-[20px] shrink-0 pl-[70px] sm:pl-0">
+                      <div className="flex flex-wrap items-center gap-[16px] shrink-0 pl-[70px] sm:pl-0">
                         <div className="flex flex-col items-end">
-                          <span className="num text-[0.9375rem] font-semibold" style={{ color: 'var(--color-ink)' }}>
+                          <span
+                            className="num text-[0.9375rem] font-semibold"
+                            style={{ color: 'var(--color-ink)' }}
+                          >
                             {views}
                           </span>
                           <span className="text-[0.6875rem]" style={{ color: 'var(--color-muted)' }}>
@@ -359,7 +412,10 @@ export default function ProfilePage({
                           </span>
                         </div>
                         <div className="flex flex-col items-end">
-                          <span className="num text-[0.9375rem] font-semibold" style={{ color: 'var(--color-ink)' }}>
+                          <span
+                            className="num text-[0.9375rem] font-semibold"
+                            style={{ color: 'var(--color-ink)' }}
+                          >
                             {likes}
                           </span>
                           <span className="text-[0.6875rem]" style={{ color: 'var(--color-muted)' }}>
@@ -367,26 +423,38 @@ export default function ProfilePage({
                           </span>
                         </div>
                         <div className="flex flex-col items-end">
-                          <span className="num text-[0.9375rem] font-semibold" style={{ color: 'var(--color-ink)' }}>
+                          <span
+                            className="num text-[0.9375rem] font-semibold"
+                            style={{ color: 'var(--color-ink)' }}
+                          >
                             {saves}
                           </span>
                           <span className="text-[0.6875rem]" style={{ color: 'var(--color-muted)' }}>
                             saves
                           </span>
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => downloadMemeImage(meme)}
+                          aria-label={`Download ${meme.title}`}
+                          title="Download meme"
+                          className="w-[32px] h-[32px] rounded-full inline-flex items-center justify-center bg-transparent cursor-pointer"
+                          style={{
+                            border: '1px solid var(--color-rule)',
+                            color: 'var(--color-muted)',
+                          }}
+                        >
+                          <Download size={14} strokeWidth={1.8} aria-hidden="true" />
+                        </button>
+
                         {canDelete && (
-                          <button
-                            type="button"
-                            onClick={() => deleteMeme(meme.id)}
-                            aria-label={`Delete ${meme.title}`}
-                            className="w-[34px] h-[34px] rounded-full inline-flex items-center justify-center bg-transparent cursor-pointer"
-                            style={{
-                              border: '1px solid var(--color-rule)',
-                              color: 'var(--color-muted)',
-                            }}
-                          >
-                            <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" />
-                          </button>
+                          <HoldToDeleteButton
+                            compact
+                            label="Hold to delete"
+                            ariaLabel={`Hold to delete ${meme.title}`}
+                            onConfirmDelete={() => deleteMeme(meme.id)}
+                          />
                         )}
                       </div>
                     </div>
@@ -439,10 +507,16 @@ export default function ProfilePage({
                   }}
                 >
                   <div>
-                    <h2 className="text-[1.0625rem] font-semibold" style={{ color: 'var(--color-ink)' }}>
+                    <h2
+                      className="text-[1.0625rem] font-semibold"
+                      style={{ color: 'var(--color-ink)' }}
+                    >
                       {col.name}
                     </h2>
-                    <p className="text-[0.875rem] mt-[4px]" style={{ color: 'var(--color-muted)' }}>
+                    <p
+                      className="text-[0.875rem] mt-[4px]"
+                      style={{ color: 'var(--color-muted)' }}
+                    >
                       {col.description}
                     </p>
                   </div>
