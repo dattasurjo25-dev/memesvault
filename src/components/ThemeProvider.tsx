@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -32,38 +33,77 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleMode = useCallback((triggerEl?: HTMLElement | null) => {
-    const next: ThemeMode = mode === 'dark' ? 'light' : 'dark';
+    const root = document.documentElement;
+    const next: ThemeMode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+
     const apply = () => {
-      document.documentElement.dataset.mode = next;
+      root.dataset.mode = next;
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
         // Ignore storage error
       }
-      setMode(next);
+      flushSync(() => {
+        setMode(next);
+      });
     };
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSmallScreen = window.innerWidth < 768;
     const docWithVt = document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      startViewTransition?: (cb: () => void) => {
+        ready: Promise<void>;
+        finished: Promise<void>;
+      };
     };
 
-    if (!reducedMotion && typeof docWithVt.startViewTransition === 'function') {
-      const rect = triggerEl?.getBoundingClientRect();
-      const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 48;
-      const y = rect ? rect.top + rect.height / 2 : 40;
-      const maxRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      );
-      document.documentElement.style.setProperty('--vt-x', `${Math.round(x)}px`);
-      document.documentElement.style.setProperty('--vt-y', `${Math.round(y)}px`);
-      document.documentElement.style.setProperty('--vt-r', `${Math.ceil(maxRadius)}px`);
-      docWithVt.startViewTransition(apply);
-    } else {
+    // Disable per-element CSS transitions during the swap so the browser
+    // never repaints every card/button/header simultaneously.
+    root.dataset.themeSwitching = '1';
+
+    const cleanup = () => {
+      delete root.dataset.themeSwitching;
+    };
+
+    // Fast 60fps path: on reduced motion, mobile, or browsers without View Transitions,
+    // use a single GPU-only instant swap with zero rasterization stall.
+    if (reducedMotion || isSmallScreen || typeof docWithVt.startViewTransition !== 'function') {
       apply();
+      requestAnimationFrame(() => requestAnimationFrame(cleanup));
+      return;
     }
-  }, [mode]);
+
+    const rect = triggerEl?.getBoundingClientRect();
+    const x = Math.round(rect ? rect.left + rect.width / 2 : window.innerWidth - 48);
+    const y = Math.round(rect ? rect.top + rect.height / 2 : 40);
+    const maxRadius = Math.ceil(
+      Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+    );
+
+    const transition = docWithVt.startViewTransition(apply);
+    transition.ready
+      .then(() => {
+        // Pure compositor-driven opacity + tight clip animation for smooth 60fps
+        root.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 320,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        // Ignore aborted transition
+      });
+
+    transition.finished.finally(cleanup);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ mode, mounted, toggleMode }}>

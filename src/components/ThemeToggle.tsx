@@ -1,23 +1,36 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 
 export function ThemeToggle() {
   const { mode, mounted, toggleMode } = useTheme();
   const btnRef = useRef<HTMLButtonElement>(null);
-  const reducedMotion = useReducedMotion();
-  const [stretching, setStretching] = useState(false);
+  const knobRef = useRef<HTMLSpanElement>(null);
 
   const isDark = mounted ? mode === 'dark' : false;
   const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 
   const handleClick = () => {
-    if (!reducedMotion) {
-      setStretching(true);
-      window.setTimeout(() => setStretching(false), 220);
+    const knob = knobRef.current;
+    if (knob && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // GPU-only Web Animations API squash & stretch (zero extra React re-renders)
+      knob.animate(
+        [
+          { transform: `translate3d(${isDark ? 26 : 0}px, 0, 0) scaleX(1) scaleY(1)` },
+          {
+            transform: `translate3d(${isDark ? 13 : 13}px, 0, 0) scaleX(1.42) scaleY(0.82)`,
+            offset: 0.4,
+          },
+          { transform: `translate3d(${isDark ? 0 : 26}px, 0, 0) scaleX(0.94) scaleY(1.06)`, offset: 0.8 },
+          { transform: `translate3d(${isDark ? 0 : 26}px, 0, 0) scaleX(1) scaleY(1)` },
+        ],
+        {
+          duration: 280,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        }
+      );
     }
     toggleMode(btnRef.current);
   };
@@ -31,30 +44,20 @@ export function ThemeToggle() {
       style={{
         backgroundColor: isDark ? 'var(--color-paper-3)' : 'var(--color-paper-2)',
         border: '1px solid var(--color-rule)',
-        transition: 'background-color 260ms ease, border-color 260ms ease',
+        transition: 'background-color 180ms ease, border-color 180ms ease',
       }}
       aria-label={label}
       aria-pressed={isDark}
       title={label}
     >
-      {/* Toggle squash knob: stretches horizontally while sliding and lands round again */}
-      <motion.span
-        layout={false}
-        animate={{
-          x: isDark ? 26 : 0,
-          scaleX: stretching && !reducedMotion ? 1.48 : 1,
-          scaleY: stretching && !reducedMotion ? 0.8 : 1,
-        }}
-        transition={{
-          x: { type: 'spring', stiffness: 460, damping: 30, mass: 0.7 },
-          scaleX: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
-          scaleY: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
-        }}
+      <span
+        ref={knobRef}
         className="w-[28px] h-[28px] rounded-full inline-flex items-center justify-center"
         style={{
           backgroundColor: 'var(--color-surface)',
           boxShadow: '0 2px 6px rgba(20, 20, 16, 0.16)',
-          transformOrigin: isDark ? 'right center' : 'left center',
+          transform: `translate3d(${isDark ? 26 : 0}px, 0, 0)`,
+          willChange: 'transform',
         }}
       >
         {isDark ? (
@@ -62,7 +65,7 @@ export function ThemeToggle() {
         ) : (
           <Sun size={14} strokeWidth={2} style={{ color: 'var(--color-ink)' }} aria-hidden="true" />
         )}
-      </motion.span>
+      </span>
     </button>
   );
 }

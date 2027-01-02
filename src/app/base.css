@@ -10,7 +10,11 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   caret-color: var(--color-ink);
-  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+html[data-theme-switching="1"] *,
+html[data-theme-switching="1"] *::before,
+html[data-theme-switching="1"] *::after {
+  transition: none !important;
 }
 ::selection { background: color-mix(in oklab, var(--color-accent) 45%, transparent); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -32,17 +36,10 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+  will-change: clip-path;
 }
 ::view-transition-old(root) { z-index: 1; }
-::view-transition-new(root) {
-  z-index: 9999;
-  animation: vault-theme-reveal 440ms var(--ease-out) both;
-}
-
-@keyframes vault-theme-reveal {
-  from { clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%)); }
-  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); }
-}
+::view-transition-new(root) { z-index: 9999; }
 
 @keyframes vault-shake-light {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
