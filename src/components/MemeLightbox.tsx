@@ -57,6 +57,7 @@ export function MemeLightbox() {
   const [reportReason, setReportReason] = useState<ReportReason>('Copyright or ownership');
   const [reportDetails, setReportDetails] = useState('');
   const [reportFeedback, setReportFeedback] = useState<string | null>(null);
+  const swipeStartX = useRef<number | null>(null);
 
   const activeMeme = memes.find((m) => m.id === lightboxMemeId) || null;
   const isLiked = activeMeme ? likedIds.has(activeMeme.id) : false;
@@ -144,7 +145,7 @@ export function MemeLightbox() {
           animate={{ opacity: 1 }}
           exit={reducedMotion ? undefined : { opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-[16px] md:p-[32px]"
+          className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-[10px] sm:p-[16px] md:p-[32px]"
           style={{
             backgroundColor: 'color-mix(in oklab, var(--color-paper) 84%, rgba(0,0,0,0.45))',
             backdropFilter: 'blur(14px)',
@@ -167,7 +168,7 @@ export function MemeLightbox() {
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[960px] max-h-[88dvh] overflow-y-auto rounded-[20px] grid grid-cols-1 md:grid-cols-12"
+            className="relative w-full max-w-[960px] max-h-[92dvh] sm:max-h-[88dvh] overflow-y-auto rounded-[18px] sm:rounded-[20px] grid grid-cols-1 md:grid-cols-12"
             style={{
               backgroundColor: 'var(--color-surface)',
               border: '1px solid var(--color-rule)',
@@ -185,7 +186,18 @@ export function MemeLightbox() {
             </button>
 
             <div
-              className="md:col-span-7 relative flex items-center justify-center p-[24px]"
+              onTouchStart={(e) => {
+                swipeStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (swipeStartX.current === null || lightboxList.length <= 1) return;
+                const dx = (e.changedTouches[0]?.clientX ?? swipeStartX.current) - swipeStartX.current;
+                swipeStartX.current = null;
+                if (Math.abs(dx) > 48) {
+                  navigateLightbox(dx < 0 ? 1 : -1);
+                }
+              }}
+              className="md:col-span-7 relative flex items-center justify-center p-[14px] sm:p-[24px]"
               style={{ backgroundColor: 'var(--color-placeholder)' }}
             >
               <img
@@ -193,9 +205,29 @@ export function MemeLightbox() {
                 alt={isNsfwHidden ? 'Blurred sensitive meme' : activeMeme.altText}
                 width={activeMeme.width}
                 height={activeMeme.height}
-                className="max-h-[70dvh] w-auto object-contain rounded-[12px]"
+                className="max-h-[55dvh] md:max-h-[70dvh] w-auto object-contain rounded-[12px]"
                 style={{ filter: isNsfwHidden ? 'blur(26px)' : 'none' }}
               />
+              {lightboxList.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigateLightbox(-1)}
+                    aria-label="Previous meme"
+                    className="theme-toggle-btn lg:hidden absolute left-[10px] top-1/2 -translate-y-1/2 w-[36px] h-[36px] opacity-90"
+                  >
+                    <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateLightbox(1)}
+                    aria-label="Next meme"
+                    className="theme-toggle-btn lg:hidden absolute right-[10px] top-1/2 -translate-y-1/2 w-[36px] h-[36px] opacity-90"
+                  >
+                    <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </>
+              )}
               {isNsfwHidden && (
                 <button
                   type="button"
@@ -208,8 +240,8 @@ export function MemeLightbox() {
               )}
             </div>
 
-            <div className="md:col-span-5 p-[32px] flex flex-col justify-between gap-[24px]">
-              <div className="flex flex-col gap-[14px] pr-[36px]">
+            <div className="md:col-span-5 p-[20px] sm:p-[32px] flex flex-col justify-between gap-[18px] sm:gap-[24px]">
+              <div className="flex flex-col gap-[10px] sm:gap-[14px] pr-[36px]">
                 <Link
                   href={`/profile/${activeMeme.authorHandle}`}
                   onClick={closeLightbox}
@@ -219,7 +251,7 @@ export function MemeLightbox() {
                   [{activeMeme.authorHandle}]
                 </Link>
 
-                <h2 className="headline-display text-[2rem]" style={{ lineHeight: 1.05 }}>
+                <h2 className="headline-display text-[1.45rem] sm:text-[2rem]" style={{ lineHeight: 1.08 }}>
                   {activeMeme.title}
                 </h2>
 

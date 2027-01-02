@@ -131,9 +131,9 @@ export function InteractiveVault({ memes, onOpenMeme }: InteractiveVaultProps) {
   );
 
   return (
-    <div className="relative w-full max-w-[420px] lg:w-[440px] lg:max-w-none lg:ml-auto lg:mr-[-16px] lg:-mb-[86px] flex flex-col items-center select-none">
+    <div className="relative w-full max-w-[300px] sm:max-w-[380px] lg:w-[440px] lg:max-w-none lg:ml-auto lg:mr-[-16px] lg:-mb-[86px] flex flex-col items-center select-none">
       {/* Just the vault image - no interaction, no animation, no text */}
-      <div className="w-full max-w-[440px]">
+      <div className="w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[440px]">
         <VaultImage />
       </div>
     </div>

@@ -47,14 +47,14 @@ export function Header() {
       }}
     >
       <div className="container">
-        <div className="flex items-center justify-between gap-[12px] py-[14px]">
+        <div className="relative flex items-center justify-between gap-[8px] sm:gap-[12px] py-[12px] sm:py-[14px]">
           {/* Left: logo + lowercase wordmark */}
           <Link
             href="/"
-            className="inline-flex items-center gap-[10px] no-underline shrink-0"
+            className="inline-flex items-center gap-[8px] sm:gap-[10px] no-underline shrink-0"
             aria-label="memesvault home"
           >
-            <svg width="32" height="32" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 100 100" fill="none" aria-hidden="true" className="sm:w-[32px] sm:h-[32px]">
               <rect x="4" y="4" width="92" height="92" rx="30" fill="var(--color-accent)" />
               <g fill="#FBFBF7">
                 <circle cx="34" cy="34" r="18" />
@@ -67,7 +67,7 @@ export function Header() {
               <circle cx="50" cy="50" r="4.2" fill="var(--color-accent)" />
             </svg>
             <span
-              className="text-[1.125rem] font-bold tracking-[-0.03em]"
+              className="hidden min-[420px]:inline text-[1.0625rem] sm:text-[1.125rem] font-bold tracking-[-0.03em]"
               style={{ color: 'var(--color-ink)' }}
             >
               memesvault
@@ -75,14 +75,14 @@ export function Header() {
           </Link>
 
           {/* Right cluster: Search + Upload + Theme + Avatar menu */}
-          <div className="flex items-center justify-end gap-[10px] flex-1 min-w-0">
+          <div className="flex items-center justify-end gap-[6px] sm:gap-[10px] flex-1 min-w-0">
             {/* Search: click icon → spring unroll → type → Enter searches, Escape closes */}
             <SearchBar onSearch={(q) => router.push(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore')} />
 
-            <Link href="/share" className="btn-primary min-h-[40px] px-[16px] shrink-0">
+            <Link href="/share" className="btn-primary min-h-[38px] sm:min-h-[40px] px-[12px] sm:px-[16px] shrink-0 text-[0.8125rem] sm:text-[0.875rem]">
               <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
               <span className="hidden sm:inline">Upload a meme</span>
-              <span className="sm:hidden">Upload</span>
+              <span className="sm:hidden">Post</span>
             </Link>
 
             <ThemeToggle />
@@ -260,8 +260,20 @@ function SearchBar({ onSearch }: { onSearch: (q: string) => void }) {
     <form
       onSubmit={handleSubmit}
       role="search"
-      className="relative flex items-center h-[40px] rounded-[9999px] overflow-hidden"
-      style={pillStyle}
+      className={
+        open
+          ? 'absolute inset-x-0 top-1/2 -translate-y-1/2 z-30 flex items-center h-[42px] rounded-[9999px] overflow-hidden sm:relative sm:inset-auto sm:top-auto sm:translate-y-0 sm:h-[40px]'
+          : 'relative flex items-center h-[38px] sm:h-[40px] rounded-[9999px] overflow-hidden shrink-0'
+      }
+      style={
+        open
+          ? {
+              ...pillStyle,
+              width: undefined,
+              maxWidth: undefined,
+            }
+          : pillStyle
+      }
     >
       <button
         type="button"

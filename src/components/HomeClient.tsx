@@ -43,18 +43,18 @@ export function HomeClient() {
   const visibleMemes = showAll ? filteredMemes : filteredMemes.slice(0, 9);
 
   return (
-    <div className="container pt-[12px] pb-[72px]">
+    <div className="container pt-[8px] sm:pt-[12px] pb-[56px] sm:pb-[72px]">
       {/* Rounded sand hero banner matching reference image */}
       <section
         aria-label="memesvault hero"
-        className="relative rounded-[var(--radius-hero)] px-[28px] py-[36px] md:px-[52px] md:py-[40px] grid grid-cols-1 lg:grid-cols-12 items-center gap-[16px]"
+        className="relative overflow-hidden lg:overflow-visible rounded-[22px] sm:rounded-[var(--radius-hero)] px-[20px] py-[28px] sm:px-[28px] sm:py-[36px] md:px-[52px] md:py-[40px] grid grid-cols-1 lg:grid-cols-12 items-center gap-[20px] lg:gap-[16px]"
         style={{ backgroundColor: 'var(--color-hero-bg)' }}
       >
-        <div className="lg:col-span-8 flex flex-col items-start justify-between gap-[20px]">
+        <div className="lg:col-span-8 flex flex-col items-start justify-between gap-[16px] sm:gap-[20px]">
           <div className="flex flex-col items-start">
             <h1
               className="headline-display"
-              style={{ fontSize: 'clamp(2.25rem, 3.5vw, 3.2rem)', maxWidth: 'none', textWrap: 'initial' }}
+              style={{ fontSize: 'clamp(1.85rem, 6.8vw, 3.2rem)', maxWidth: 'none', textWrap: 'initial' }}
             >
               The internet’s best bits,
               <br />
@@ -62,13 +62,13 @@ export function HomeClient() {
             </h1>
 
             <p
-              className="mt-[14px] text-[var(--text-lead)]"
+              className="mt-[10px] sm:mt-[14px] text-[0.9375rem] sm:text-[var(--text-lead)]"
               style={{ color: 'var(--color-ink-2)', maxWidth: '34ch' }}
             >
               A good laugh deserves a place in the vault.
             </p>
 
-            <div className="mt-[26px] flex flex-wrap items-center gap-[22px]">
+            <div className="mt-[20px] sm:mt-[26px] flex flex-wrap items-center gap-[16px] sm:gap-[22px]">
               <Link href="#vault-gallery" className="btn-dark">
                 <span>Explore the vault</span>
                 <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
@@ -80,14 +80,14 @@ export function HomeClient() {
           </div>
 
           <p
-            className="mt-[32px] text-[0.8125rem]"
+            className="mt-[12px] sm:mt-[32px] text-[0.8125rem]"
             style={{ color: 'var(--color-muted)' }}
           >
             A living archive of things that made us laugh.
           </p>
         </div>
 
-        <div className="lg:col-span-4 flex items-end justify-center lg:justify-end">
+        <div className="lg:col-span-4 flex items-end justify-center lg:justify-end -mx-[8px] sm:mx-0">
           <InteractiveVault
             memes={memes}
             onOpenMeme={(m) => openLightbox(m.id, memes)}
@@ -96,8 +96,8 @@ export function HomeClient() {
       </section>
 
       {/* Gallery section */}
-      <section id="vault-gallery" aria-label="Meme gallery" className="mt-[68px]">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-[16px] mb-[20px]">
+      <section id="vault-gallery" aria-label="Meme gallery" className="mt-[40px] sm:mt-[68px]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-[12px] sm:gap-[16px] mb-[16px] sm:mb-[20px]">
           <h2 className="headline-display" style={{ fontSize: 'var(--text-section)' }}>
             Find your next favorite
           </h2>
@@ -105,7 +105,7 @@ export function HomeClient() {
           <div
             role="group"
             aria-label="Feed view"
-            className="flex flex-wrap items-center gap-[20px]"
+            className="flex items-center gap-[18px] sm:gap-[20px] overflow-x-auto no-scrollbar pb-[4px]"
           >
             {FEED_TABS.map((tab) => {
               const active = activeTab === tab;
@@ -146,7 +146,7 @@ export function HomeClient() {
           </div>
         </div>
 
-        <div className="mb-[28px]">
+        <div className="mb-[20px] sm:mb-[28px]">
           <GlidingPillTabs
             ariaLabel="Filter memes by category"
             value={activeCategory}

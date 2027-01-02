@@ -83,7 +83,7 @@ export function GlidingPillTabs<T extends string>({
   const rightTransition = indicator.direction === 1 ? leadSpring : trailSpring;
 
   return (
-    <div className="overflow-x-auto pb-[2px] max-w-full">
+    <div className="overflow-x-auto no-scrollbar pb-[2px] max-w-full" style={{ WebkitOverflowScrolling: 'touch' }}>
       <div
         ref={containerRef}
         role={role}
@@ -129,7 +129,7 @@ export function GlidingPillTabs<T extends string>({
               aria-selected={role === 'tablist' ? active : undefined}
               aria-pressed={role === 'group' ? active : undefined}
               onClick={() => onChange(opt.id)}
-              className="relative z-10 px-[20px] py-[8px] rounded-[9999px] border-0 bg-transparent cursor-pointer text-[0.875rem] font-medium whitespace-nowrap select-none"
+              className="relative z-10 px-[14px] sm:px-[20px] py-[8px] rounded-[9999px] border-0 bg-transparent cursor-pointer text-[0.8125rem] sm:text-[0.875rem] font-medium whitespace-nowrap select-none"
               style={{
                 color: active ? 'var(--color-accent-ink)' : 'var(--color-ink-2)',
                 transition: 'color 180ms var(--ease-out)',
