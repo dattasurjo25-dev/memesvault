@@ -899,12 +899,21 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
           return { ok: false, error: signUpErr.message };
         }
 
+        let session = data.session;
         const authUser = data.user;
-        if (!authUser || !data.session) {
+        if (authUser && !session) {
+          // If Supabase auto-confirmed the account via DB trigger, immediately grab a session.
+          const { data: signInData } = await supabase.auth.signInWithPassword({
+            email: internalEmailFor(key),
+            password,
+          });
+          session = signInData.session;
+        }
+        if (!authUser || !session) {
           return {
             ok: false,
             error:
-              'Account created! Turn off "Confirm email" in Supabase Auth settings so users can sign in instantly without email.',
+              'Account created, but email confirmation is still enabled on Supabase. Reconnect Supabase so I can auto-confirm signups (or turn off "Confirm email" in Supabase Auth).',
           };
         }
 

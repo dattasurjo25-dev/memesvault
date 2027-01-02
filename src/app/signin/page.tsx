@@ -86,8 +86,8 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="container pt-[var(--space-2xl)] pb-[var(--space-3xl)]">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-2xl)] items-start">
+    <div className="container pt-[40px] sm:pt-[56px] pb-[72px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-[28px] lg:gap-[48px] items-start">
         <div className="lg:col-span-5">
           <h1 className="headline-display" style={{ fontSize: 'var(--text-display-s)' }}>
             {mode === 'signin' ? 'Welcome back.' : 'Pick your username.'}
@@ -98,7 +98,7 @@ export default function SignInPage() {
         </div>
 
         <div
-          className="lg:col-span-6 lg:col-start-7 rounded-[20px] p-[32px] flex flex-col gap-[20px]"
+          className="lg:col-span-6 lg:col-start-7 rounded-[20px] p-[24px] sm:p-[32px] flex flex-col gap-[20px]"
           style={{
             backgroundColor: 'var(--color-surface)',
             border: '1px solid var(--color-rule)',
@@ -132,8 +132,8 @@ export default function SignInPage() {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-[var(--space-md)]" noValidate>
-            <div className="flex flex-col gap-[var(--space-xs)]">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-[16px]" noValidate>
+            <div className="flex flex-col gap-[6px]">
               <label
                 htmlFor="auth-username"
                 className="text-[var(--text-sm)] font-medium"
@@ -166,7 +166,7 @@ export default function SignInPage() {
               )}
             </div>
 
-            <div className="flex flex-col gap-[var(--space-xs)]">
+            <div className="flex flex-col gap-[6px]">
               <label
                 htmlFor="auth-password"
                 className="text-[var(--text-sm)] font-medium"
@@ -192,7 +192,7 @@ export default function SignInPage() {
               </p>
             )}
 
-            <button type="submit" disabled={busy} className="btn-primary w-full mt-[var(--space-sm)]">
+            <button type="submit" disabled={busy} className="btn-primary w-full mt-[6px]">
               {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Claim username & join'}
             </button>
           </form>
