@@ -42,6 +42,9 @@ export const metadata: Metadata = {
       'max-image-preview': 'large',
     },
   },
+  verification: {
+    google: 'd7cOf1IacKwVu4ceTrTjLP1lj9NS73x_147isdYf_Pk',
+  },
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var k='memesvault-mode';var s=localStorage.getItem(k);var m=(s==='dark'||s==='light')?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.mode=m;}catch(e){}})();`;
