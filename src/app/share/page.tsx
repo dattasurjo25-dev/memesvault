@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Upload, Check, RotateCcw } from 'lucide-react';
 import { useVault } from '@/context/VaultContext';
 import { ProgressButton } from '@/components/ProgressButton';
+import { UploadVaultAnimation } from '@/components/UploadVaultAnimation';
 import {
   processMemeImage,
   validateMemeFile,
@@ -80,15 +81,19 @@ export default function SharePage() {
 
     setSubmitting(true);
     try {
-      const res = await addMeme({
-        title: title.trim(),
-        altText: title.trim(),
-        imageUrl: processed.dataUrl,
-        width: processed.width,
-        height: processed.height,
-        tags: selectedTags.length ? selectedTags : ['Relatable'],
-        isNsfw: false,
-      });
+      const minBeat = new Promise((r) => window.setTimeout(r, 950));
+      const [res] = await Promise.all([
+        addMeme({
+          title: title.trim(),
+          altText: title.trim(),
+          imageUrl: processed.dataUrl,
+          width: processed.width,
+          height: processed.height,
+          tags: selectedTags.length ? selectedTags : ['Relatable'],
+          isNsfw: false,
+        }),
+        minBeat,
+      ]);
 
       if (!res.ok || !res.meme) {
         setFormError(res.error || 'Could not post to the vault.');
@@ -155,15 +160,19 @@ export default function SharePage() {
               }}
             />
 
-            {postedMemeId ? (
-              <div className="flex flex-col items-center gap-[16px]">
-                <div
-                  className="w-[44px] h-[44px] rounded-full flex items-center justify-center"
-                  style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-accent-ink)' }}
-                >
-                  <Check size={20} strokeWidth={2} aria-hidden="true" />
-                </div>
-                <p className="text-[1rem] font-medium">Posted to the vault.</p>
+            {submitting && processed ? (
+              <UploadVaultAnimation
+                imageUrl={processed.dataUrl}
+                title={title}
+                phase="uploading"
+              />
+            ) : postedMemeId && processed ? (
+              <div className="flex flex-col items-center gap-[12px] w-full">
+                <UploadVaultAnimation
+                  imageUrl={processed.dataUrl}
+                  title={title}
+                  phase="done"
+                />
                 <div className="flex flex-wrap items-center justify-center gap-[10px]">
                   <button type="button" onClick={() => openLightbox(postedMemeId)} className="btn-primary">
                     View meme
