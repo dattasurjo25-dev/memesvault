@@ -23,8 +23,25 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://memesvault-ashen.vercel.app'),
   title: 'memesvault — The internet’s best bits, kept.',
-  description: 'A living archive of things that made us laugh.',
+  description: 'A living archive of things that made us laugh. Share, collect, and discover memes.',
+  openGraph: {
+    title: 'memesvault — The internet’s best bits, kept.',
+    description: 'A living archive of things that made us laugh.',
+    url: 'https://memesvault-ashen.vercel.app',
+    siteName: 'memesvault',
+    type: 'website',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+    },
+  },
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var k='memesvault-mode';var s=localStorage.getItem(k);var m=(s==='dark'||s==='light')?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.mode=m;}catch(e){}})();`;
