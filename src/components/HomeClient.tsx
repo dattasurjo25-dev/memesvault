@@ -9,6 +9,7 @@ import type { MemeCategory } from '@/types/meme';
 import { useVault } from '@/context/VaultContext';
 import { InteractiveVault } from './InteractiveVault';
 import { MemeCard } from './MemeCard';
+import { GlidingPillTabs } from './GlidingPillTabs';
 
 type FeedTab = 'For you' | 'Trending' | 'Latest' | 'Following';
 
@@ -145,54 +146,18 @@ export function HomeClient() {
           </div>
         </div>
 
-        <div className="mb-[28px] overflow-x-auto pb-[2px]">
-          <div
-            role="group"
-            aria-label="Filter memes by category"
-            className="inline-flex items-center gap-[4px] p-[4px] rounded-[16px]"
-            style={{
-              backgroundColor: 'var(--color-paper-2)',
-              border: '1px solid var(--color-rule)',
-            }}
-          >
-            {(['All memes', ...FILTER_CATEGORIES.filter((c) => c !== 'Trending' && c !== 'New')] as const).map(
-              (category) => {
-                const active = activeCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setActiveCategory(category)}
-                    className="relative px-[16px] py-[9px] rounded-[12px] border-0 bg-transparent cursor-pointer text-[0.875rem] font-medium whitespace-nowrap"
-                    style={{
-                      color: active ? 'var(--color-accent-ink)' : 'var(--color-muted)',
-                      transition: 'color 160ms ease',
-                    }}
-                  >
-                    {active && (
-                      <>
-                        {/* Gliding tap: front leaves fast, back catches up */}
-                        <motion.span
-                          layoutId="category-pill-lead"
-                          transition={{ type: 'spring', stiffness: 560, damping: 32, mass: 0.45 }}
-                          className="absolute inset-0 rounded-[12px]"
-                          style={{ backgroundColor: 'var(--color-accent)' }}
-                        />
-                        <motion.span
-                          layoutId="category-pill-trail"
-                          transition={{ type: 'spring', stiffness: 200, damping: 22, mass: 0.95 }}
-                          className="absolute inset-0 rounded-[12px] opacity-40"
-                          style={{ backgroundColor: 'var(--color-accent)' }}
-                        />
-                      </>
-                    )}
-                    <span className="relative z-10">{category}</span>
-                  </button>
-                );
-              }
-            )}
-          </div>
+        <div className="mb-[28px]">
+          <GlidingPillTabs
+            ariaLabel="Filter memes by category"
+            value={activeCategory}
+            onChange={(val) => setActiveCategory(val)}
+            options={(
+              [
+                'All memes',
+                ...FILTER_CATEGORIES.filter((c) => c !== 'Trending' && c !== 'New'),
+              ] as const
+            ).map((cat) => ({ id: cat, label: cat }))}
+          />
         </div>
 
         {visibleMemes.length === 0 ? (

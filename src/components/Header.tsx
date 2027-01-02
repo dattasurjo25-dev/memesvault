@@ -13,20 +13,10 @@ export function Header() {
   const { user, signOut } = useVault();
   const reducedMotion = useReducedMotion();
 
-  const [query, setQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const initial = user?.handle ? user.handle.charAt(0).toUpperCase() : 'S';
-
-  useEffect(() => {
-    if (searchOpen) {
-      const t = window.setTimeout(() => searchInputRef.current?.focus(), 60);
-      return () => window.clearTimeout(t);
-    }
-  }, [searchOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -46,12 +36,7 @@ export function Header() {
     };
   }, [menuOpen]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
-    router.push(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore');
-    setSearchOpen(false);
-  };
+  const spring = { type: 'spring' as const, stiffness: 520, damping: 32, mass: 0.65 };
 
   return (
     <header
@@ -89,87 +74,10 @@ export function Header() {
             </span>
           </Link>
 
-          {/* Right cluster: Search-on-goal + Upload + Toggle squash + Avatar menu */}
+          {/* Right cluster: Search + Upload + Theme + Avatar menu */}
           <div className="flex items-center justify-end gap-[10px] flex-1 min-w-0">
-            {/* Search on goal: compact icon button that smoothly unrolls into the full pill search bar */}
-            <motion.form
-              onSubmit={handleSearch}
-              role="search"
-              initial={false}
-              animate={{
-                width: searchOpen ? 360 : 40,
-              }}
-              transition={
-                reducedMotion
-                  ? { duration: 0 }
-                  : { type: 'spring', stiffness: 320, damping: 28, mass: 0.8 }
-              }
-              className="relative flex items-center h-[40px] rounded-full overflow-hidden"
-              style={{
-                flex: '0 1 auto',
-                maxWidth: '100%',
-                backgroundColor: searchOpen ? 'var(--color-paper-2)' : 'transparent',
-                border: '1px solid var(--color-rule)',
-                transition: 'background-color 220ms ease',
-              }}
-            >
-              <button
-                type={searchOpen ? 'submit' : 'button'}
-                onClick={() => {
-                  if (!searchOpen) setSearchOpen(true);
-                }}
-                aria-label={searchOpen ? 'Submit search' : 'Open search'}
-                className="w-[38px] h-[38px] rounded-full inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0"
-                style={{ color: 'var(--color-ink)' }}
-              >
-                <Search size={16} strokeWidth={1.9} aria-hidden="true" />
-              </button>
-
-              <motion.input
-                ref={searchInputRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setSearchOpen(false);
-                }}
-                placeholder="Search memes, tags, or creators"
-                aria-label="Search memes, tags, or creators"
-                tabIndex={searchOpen ? 0 : -1}
-                initial={false}
-                animate={{
-                  opacity: searchOpen ? 1 : 0,
-                  x: searchOpen ? 0 : -8,
-                }}
-                transition={{ duration: reducedMotion ? 0 : 0.18, ease: 'easeOut' }}
-                className="flex-1 min-w-0 h-full bg-transparent border-0 outline-none text-[0.875rem] pr-[6px]"
-                style={{
-                  color: 'var(--color-ink)',
-                  pointerEvents: searchOpen ? 'auto' : 'none',
-                }}
-              />
-
-              <AnimatePresence>
-                {searchOpen && (
-                  <motion.button
-                    type="button"
-                    initial={reducedMotion ? false : { opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, scale: 0.7 }}
-                    transition={{ duration: 0.15 }}
-                    onClick={() => {
-                      setQuery('');
-                      setSearchOpen(false);
-                    }}
-                    aria-label="Close search"
-                    className="w-[32px] h-[32px] mr-[4px] rounded-full inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0"
-                    style={{ color: 'var(--color-muted)' }}
-                  >
-                    <X size={14} strokeWidth={2} aria-hidden="true" />
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </motion.form>
+            {/* Search: click icon → spring unroll → type → Enter searches, Escape closes */}
+            <SearchBar onSearch={(q) => router.push(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore')} />
 
             <Link href="/share" className="btn-primary min-h-[40px] px-[16px] shrink-0">
               <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -302,5 +210,108 @@ export function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+// SearchBar: click icon → CSS spring unroll → type → Enter searches, Escape closes
+function SearchBar({ onSearch }: { onSearch: (q: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  const spring = { type: 'spring' as const, stiffness: 520, damping: 32, mass: 0.65 };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (q) onSearch(q);
+    setOpen(false);
+    setQuery('');
+    inputRef.current?.blur();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      setOpen(false);
+      setQuery('');
+      inputRef.current?.blur();
+    }
+  };
+
+  const handleIconClick = () => {
+    if (!open) setOpen(true);
+  };
+
+  // Width transition via CSS, content via Framer Motion
+  const pillStyle: React.CSSProperties = {
+    width: open ? '360px' : '40px',
+    maxWidth: open ? 'min(360px, 52vw)' : '40px',
+    backgroundColor: open ? 'var(--color-paper-2)' : 'var(--color-surface)',
+    border: '1px solid var(--color-rule)',
+    boxShadow: open ? '0 10px 28px -16px rgba(20, 20, 16, 0.3)' : 'none',
+    transition: reducedMotion
+      ? 'none'
+      : 'width 380ms cubic-bezier(0.22, 1, 0.36, 1), max-width 380ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, box-shadow 200ms ease',
+    flexShrink: 1,
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      role="search"
+      className="relative flex items-center h-[40px] rounded-[9999px] overflow-hidden"
+      style={pillStyle}
+    >
+      <button
+        type="button"
+        onClick={handleIconClick}
+        aria-label={open ? 'Submit search' : 'Open search'}
+        className="w-[38px] h-[38px] rounded-full inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0"
+        style={{ color: 'var(--color-ink)' }}
+      >
+        <Search size={16} strokeWidth={1.9} aria-hidden="true" />
+      </button>
+
+      <AnimatePresence mode="wait">
+        {open && (
+          <motion.div
+            initial={false}
+            animate={{ opacity: 1, width: 'auto' }}
+            exit={{ opacity: 0, width: 0 }}
+            transition={{ type: 'spring', stiffness: 480, damping: 30, mass: 0.6 }}
+            className="flex-1 min-w-0 h-full flex items-center gap-[6px] pr-[6px] overflow-hidden"
+          >
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Search memes, tags, or creators"
+              aria-label="Search memes, tags, or creators"
+              autoFocus
+              className="flex-1 min-w-0 h-full bg-transparent border-0 outline-none text-[0.875rem] pr-[6px]"
+              style={{ color: 'var(--color-ink)' }}
+            />
+            <motion.button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setOpen(false);
+              }}
+              aria-label="Close search"
+              transition={spring}
+              className="w-[30px] h-[30px] rounded-full inline-flex items-center justify-center border-0 bg-transparent cursor-pointer shrink-0"
+              style={{ color: 'var(--color-muted)' }}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+            >
+              <X size={14} strokeWidth={2} aria-hidden="true" />
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </form>
   );
 }

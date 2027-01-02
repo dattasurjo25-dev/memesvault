@@ -2,7 +2,7 @@
 
 import React, { use, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { LayoutGroup, motion } from 'framer-motion';
+import { LayoutGroup } from 'framer-motion';
 import {
   Bookmark,
   Download,
@@ -19,6 +19,7 @@ import { useVault } from '@/context/VaultContext';
 import { downloadMemeImage } from '@/lib/download';
 import { MemeCard } from '@/components/MemeCard';
 import { HoldToDeleteButton } from '@/components/HoldToDeleteButton';
+import { GlidingPillTabs } from '@/components/GlidingPillTabs';
 
 type ProfileTab = 'posts' | 'performance' | 'saved' | 'collections';
 
@@ -215,57 +216,19 @@ export default function ProfilePage({
       </section>
 
       {/* Gliding tap pill tabs */}
-      <div
-        role="tablist"
-        aria-label="Profile sections"
-        className="mt-[28px] inline-flex flex-wrap gap-[4px] p-[4px] rounded-full"
-        style={{
-          backgroundColor: 'var(--color-paper-2)',
-          border: '1px solid var(--color-rule)',
-        }}
-      >
-        {(
-          [
+      <div className="mt-[28px]">
+        <GlidingPillTabs
+          role="tablist"
+          ariaLabel="Profile sections"
+          value={tab}
+          onChange={(val) => setTab(val)}
+          options={[
             { id: 'posts', label: `Posts (${postedMemes.length})` },
             { id: 'performance', label: 'Performance' },
             { id: 'saved', label: `Saved (${savedMemes.length})` },
             { id: 'collections', label: `Collections (${userCollections.length})` },
-          ] as const
-        ).map((t) => {
-          const active = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              role="tab"
-              type="button"
-              aria-selected={active}
-              onClick={() => setTab(t.id)}
-              className="relative px-[16px] py-[8px] rounded-full border-0 bg-transparent cursor-pointer text-[0.875rem] font-medium"
-              style={{
-                color: active ? 'var(--color-accent-ink)' : 'var(--color-muted)',
-                transition: 'color 160ms ease',
-              }}
-            >
-              {active && (
-                <>
-                  <motion.span
-                    layoutId="profile-tab-lead"
-                    transition={{ type: 'spring', stiffness: 520, damping: 32, mass: 0.5 }}
-                    className="absolute inset-0 rounded-full"
-                    style={{ backgroundColor: 'var(--color-accent)' }}
-                  />
-                  <motion.span
-                    layoutId="profile-tab-trail"
-                    transition={{ type: 'spring', stiffness: 220, damping: 24, mass: 0.9 }}
-                    className="absolute inset-0 rounded-full opacity-35"
-                    style={{ backgroundColor: 'var(--color-accent)' }}
-                  />
-                </>
-              )}
-              <span className="relative z-10">{t.label}</span>
-            </button>
-          );
-        })}
+          ]}
+        />
       </div>
 
       {/* Tab Content */}
