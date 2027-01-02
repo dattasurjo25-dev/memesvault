@@ -8,6 +8,7 @@ import { MemeLightbox } from '@/components/MemeLightbox';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { ElasticPull } from '@/components/ElasticPull';
 import { VaultIntro } from '@/components/VaultIntro';
+import { Analytics } from '@vercel/analytics/next';
 
 const libreBaskerville = Libre_Baskerville({
   weight: ['400', '700'],
@@ -80,6 +81,7 @@ export default function RootLayout({
             <MemeLightbox />
           </VaultProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
